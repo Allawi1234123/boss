@@ -282,13 +282,13 @@ async def submit_hint(request: SubmitHintRequest):
     if current_round["status"] != "waiting_for_hint":
         raise HTTPException(status_code=400, detail="Round is not waiting for hint")
     
-    # Update hint and change status
+    # Update hint and change status to waiting for single guess
     await db.games.update_one(
         {"room_code": request.room_code},
         {
             "$set": {
                 f"rounds.{game['current_round']}.hint": request.hint,
-                f"rounds.{game['current_round']}.status": "waiting_for_guesses",
+                f"rounds.{game['current_round']}.status": "waiting_for_guess",
                 "updated_at": datetime.utcnow()
             }
         }
