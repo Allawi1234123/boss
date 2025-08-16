@@ -52,17 +52,24 @@ function App() {
     setError('');
     
     try {
+      console.log('Creating game for:', playerName);
+      
       const response = await axios.post(`${API}/game/create`, {
         gamemaster_name: playerName
       });
+      
+      console.log('Create game response:', response.data);
       
       setRoomCode(response.data.room_code);
       setPlayerId(response.data.gamemaster_id);
       setGameState('gamemaster');
       
-      // Fetch initial game state
-      setTimeout(fetchGameState, 500);
+      // Fetch initial game state immediately
+      setTimeout(() => {
+        fetchGameState();
+      }, 100);
     } catch (err) {
+      console.error('Create game error:', err);
       setError('Fehler beim Erstellen des Spiels');
     } finally {
       setLoading(false);
