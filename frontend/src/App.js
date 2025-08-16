@@ -497,7 +497,8 @@ const PlayerView = ({ roomCode, playerId, playerName, gameData, onReset }) => {
 
   const currentRound = gameData.current_round !== null ? gameData.rounds[gameData.current_round] : null;
   const isHintGiver = currentRound && currentRound.hint_giver_id === playerId;
-  const hasSubmittedGuess = currentRound && currentRound.guesses[playerId] !== undefined;
+  const isGuesser = currentRound && currentRound.guesser_id === playerId;
+  const hasSubmittedGuess = currentRound && currentRound.guess !== null;
   const hasSubmittedHint = currentRound && currentRound.hint;
 
   const submitHint = async () => {
