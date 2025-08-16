@@ -72,9 +72,10 @@ class Round(BaseModel):
     target_position: int  # 0-100
     hint: Optional[str] = None
     hint_giver_id: Optional[str] = None
-    guesses: Dict[str, int] = {}  # player_id -> guess
-    scores: Dict[str, int] = {}   # player_id -> points earned
-    status: str = "waiting_for_hint"  # waiting_for_hint, waiting_for_guesses, completed
+    guesser_id: Optional[str] = None  # NEW: Only one player guesses
+    guess: Optional[int] = None  # The single guess (0-100)
+    score: Optional[int] = None  # Score for the guesser
+    status: str = "waiting_for_hint"  # waiting_for_hint, waiting_for_guess, completed
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
 class GameSession(BaseModel):
