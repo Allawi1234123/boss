@@ -460,14 +460,14 @@ const GamemasterView = ({ roomCode, playerId, gameData, onReset, fetchGameState 
 
             <button
               onClick={startNewRound}
-              disabled={loading || gameData.players.length < 2}
+              disabled={loading || gameData.players.length < 3}
               className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-4 px-6 rounded-2xl transition-all disabled:opacity-50"
             >
               {loading ? '⏳ Starte Runde...' : '🚀 Runde starten'}
             </button>
             
-            {gameData.players.length < 2 && (
-              <p className="text-red-200 text-sm text-center mt-2">Mindestens 2 Spieler benötigt</p>
+            {gameData.players.length < 3 && (
+              <p className="text-red-200 text-sm text-center mt-2">Mindestens 3 Spieler benötigt (Spielleiter + Hinweisgeber + Rater)</p>
             )}
           </div>
         )}
