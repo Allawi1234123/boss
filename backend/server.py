@@ -216,18 +216,21 @@ async def start_round(request: StartRoundRequest):
     if not game:
         raise HTTPException(status_code=404, detail="Game not found")
     
-    if len(game["players"]) < 2:
-        raise HTTPException(status_code=400, detail="Need at least 2 players to start")
+    if len(game["players"]) < 3:
+        raise HTTPException(status_code=400, detail="Need at least 3 players to start (1 gamemaster + 1 hint giver + 1 guesser)")
     
     # Generate random target position
     target_position = random.randint(10, 90)
     
-    # Select random hint giver (not gamemaster)
+    # Select random hint giver and guesser (not gamemaster, not same person)
     non_gamemaster_players = [p for p in game["players"] if not p["is_gamemaster"]]
-    if not non_gamemaster_players:
-        raise HTTPException(status_code=400, detail="Need at least one non-gamemaster player")
+    if len(non_gamemaster_players) < 2:
+        raise HTTPException(status_code=400, detail="Need at least 2 non-gamemaster players")
     
-    hint_giver = random.choice(non_gamemaster_players)
+    # Randomly select hint giver and guesser
+    selected_players = random.sample(non_gamemaster_players, 2)
+    hint_giver = selected_players[0]
+    guesser = selected_players[1]
     
     round_number = len(game["rounds"]) + 1
     
@@ -235,7 +238,8 @@ async def start_round(request: StartRoundRequest):
         round_number=round_number,
         scale=Scale(left=request.scale_left, right=request.scale_right),
         target_position=target_position,
-        hint_giver_id=hint_giver["id"]
+        hint_giver_id=hint_giver["id"],
+        guesser_id=guesser["id"]
     )
     
     await db.games.update_one(
@@ -254,7 +258,9 @@ async def start_round(request: StartRoundRequest):
         "message": "Round started",
         "target_position": target_position,
         "hint_giver_id": hint_giver["id"],
-        "hint_giver_name": hint_giver["name"]
+        "hint_giver_name": hint_giver["name"],
+        "guesser_id": guesser["id"],
+        "guesser_name": guesser["name"]
     }
 
 @api_router.post("/game/submit-hint")
