@@ -71,18 +71,23 @@ function App() {
     setError('');
     
     try {
+      console.log('Attempting to join game:', { room_code: roomCode.toUpperCase(), player_name: playerName });
+      
       const response = await axios.post(`${API}/game/join`, {
         room_code: roomCode.toUpperCase(),
         player_name: playerName
       });
       
+      console.log('Join response:', response.data);
+      
       setPlayerId(response.data.player_id);
       setRoomCode(roomCode.toUpperCase());
       setGameState('player');
       
-      // Fetch initial game state
-      setTimeout(fetchGameState, 500);
+      // Fetch initial game state immediately
+      fetchGameState();
     } catch (err) {
+      console.error('Join game error:', err);
       setError(err.response?.data?.detail || 'Fehler beim Beitreten');
     } finally {
       setLoading(false);
