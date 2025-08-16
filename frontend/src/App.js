@@ -607,18 +607,31 @@ const PlayerView = ({ roomCode, playerId, playerName, gameData, onReset }) => {
         )}
 
         {/* Waiting for Hint */}
-        {currentRound && !isHintGiver && currentRound.status === 'waiting_for_hint' && (
+        {currentRound && !isHintGiver && !isGuesser && currentRound.status === 'waiting_for_hint' && (
           <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 text-center border border-white/20">
-            <div className="text-6xl mb-4">💭</div>
-            <h2 className="text-xl font-bold text-white mb-2">Warten auf Hinweis</h2>
+            <div className="text-6xl mb-4">👀</div>
+            <h2 className="text-xl font-bold text-white mb-2">Zuschauer</h2>
             <p className="text-white/80">
               {gameData.players.find(p => p.id === currentRound.hint_giver_id)?.name} überlegt sich einen Hinweis...
             </p>
+            <p className="text-white/60 text-sm mt-2">Sie schauen bei dieser Runde zu.</p>
           </div>
         )}
 
-        {/* Guess Input */}
-        {currentRound && !isHintGiver && currentRound.status === 'waiting_for_guesses' && !hasSubmittedGuess && (
+        {/* Waiting for Hint (if you're the guesser) */}
+        {currentRound && !isHintGiver && isGuesser && currentRound.status === 'waiting_for_hint' && (
+          <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 text-center border border-white/20">
+            <div className="text-6xl mb-4">🎯</div>
+            <h2 className="text-xl font-bold text-white mb-2">Sie sind der Rater!</h2>
+            <p className="text-white/80">
+              {gameData.players.find(p => p.id === currentRound.hint_giver_id)?.name} überlegt sich einen Hinweis für Sie...
+            </p>
+            <p className="text-yellow-300 font-semibold mt-2">Gleich sind Sie dran mit Raten!</p>
+          </div>
+        )}
+
+        {/* Guess Input (only for the designated guesser) */}
+        {currentRound && isGuesser && currentRound.status === 'waiting_for_guess' && !hasSubmittedGuess && (
           <div className="bg-white/10 backdrop-blur-md rounded-3xl p-6 mb-6 border border-white/20">
             <h2 className="text-xl font-bold text-white mb-4">🤔 Ihre Schätzung</h2>
             
