@@ -220,7 +220,7 @@ class WavelengthAPITester:
             400,
             data={
                 "room_code": self.room_code,
-                "player_name": "TestGamemaster"  # Same as gamemaster
+                "player_name": "GameMaster"  # Same as gamemaster
             }
         )
         return success
