@@ -677,6 +677,28 @@ const PlayerView = ({ roomCode, playerId, playerName, gameData, onReset }) => {
           </div>
         )}
 
+        {/* Waiting for Guesser (if you're not the guesser but round is active) */}
+        {currentRound && !isHintGiver && !isGuesser && currentRound.status === 'waiting_for_guess' && (
+          <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 text-center border border-white/20">
+            <div className="text-6xl mb-4">👀</div>
+            <h2 className="text-xl font-bold text-white mb-2">Zuschauer</h2>
+            <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-xl p-4 mb-4 border border-purple-500/30">
+              <p className="text-white text-center text-lg mb-2">
+                <span className="font-bold">{currentRound.scale.left}</span>
+                <span className="mx-8 text-white/60">↔</span>
+                <span className="font-bold">{currentRound.scale.right}</span>
+              </p>
+              <p className="text-center text-white/90">
+                Hinweis: <span className="font-bold text-yellow-300">"{currentRound.hint}"</span>
+              </p>
+            </div>
+            <p className="text-white/80">
+              <span className="font-bold text-blue-300">{gameData.players.find(p => p.id === currentRound.guesser_id)?.name}</span> überlegt sich die Antwort...
+            </p>
+            <p className="text-white/60 text-sm mt-2">Sie schauen bei dieser Runde zu.</p>
+          </div>
+        )}
+
         {/* Current Round Display */}
         {currentRound && (hasSubmittedGuess || isHintGiver || currentRound.status === 'completed') && (
           <RoundDisplay
