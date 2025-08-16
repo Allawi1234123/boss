@@ -298,7 +298,7 @@ async def submit_hint(request: SubmitHintRequest):
 
 @api_router.post("/game/submit-guess")
 async def submit_guess(request: SubmitGuessRequest):
-    """Submit guess for current round"""
+    """Submit guess for current round (only one player can guess)"""
     if not (0 <= request.guess <= 100):
         raise HTTPException(status_code=400, detail="Guess must be between 0 and 100")
     
@@ -312,52 +312,35 @@ async def submit_guess(request: SubmitGuessRequest):
     
     current_round = game["rounds"][game["current_round"]]
     
-    if current_round["hint_giver_id"] == request.player_id:
-        raise HTTPException(status_code=403, detail="Hint giver cannot submit guess")
+    if current_round["guesser_id"] != request.player_id:
+        raise HTTPException(status_code=403, detail="Only the designated guesser can submit a guess")
     
-    if current_round["status"] != "waiting_for_guesses":
+    if current_round["status"] != "waiting_for_guess":
         raise HTTPException(status_code=400, detail="Round is not accepting guesses")
     
     # Calculate score
     target = current_round["target_position"]
     score = calculate_score(request.guess, target)
     
-    # Update guess and score
+    # Update guess, score and complete the round
     await db.games.update_one(
         {"room_code": request.room_code},
         {
             "$set": {
-                f"rounds.{game['current_round']}.guesses.{request.player_id}": request.guess,
-                f"rounds.{game['current_round']}.scores.{request.player_id}": score,
+                f"rounds.{game['current_round']}.guess": request.guess,
+                f"rounds.{game['current_round']}.score": score,
+                f"rounds.{game['current_round']}.status": "completed",
                 f"total_scores.{request.player_id}": game["total_scores"].get(request.player_id, 0) + score,
                 "updated_at": datetime.utcnow()
             }
         }
     )
     
-    # Check if all players have guessed
-    updated_game = await db.games.find_one({"room_code": request.room_code})
-    current_round_updated = updated_game["rounds"][updated_game["current_round"]]
-    
-    non_hint_giver_count = len([p for p in updated_game["players"] if p["id"] != current_round_updated["hint_giver_id"]])
-    guesses_count = len(current_round_updated["guesses"])
-    
-    if guesses_count >= non_hint_giver_count:
-        # All players have guessed, complete the round
-        await db.games.update_one(
-            {"room_code": request.room_code},
-            {
-                "$set": {
-                    f"rounds.{updated_game['current_round']}.status": "completed",
-                    "updated_at": datetime.utcnow()
-                }
-            }
-        )
-    
     return {
         "message": "Guess submitted successfully",
         "score": score,
-        "target_position": target
+        "target_position": target,
+        "distance": abs(request.guess - target)
     }
 
 @api_router.get("/game/{room_code}/current-round")
