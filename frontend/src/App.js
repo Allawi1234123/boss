@@ -24,13 +24,21 @@ function App() {
   }, [roomCode, gameState]);
 
   const fetchGameState = async () => {
-    if (!roomCode) return;
+    if (!roomCode) {
+      console.log('No room code available for fetching game state');
+      return;
+    }
     
     try {
+      console.log('Fetching game state for room:', roomCode);
       const response = await axios.get(`${API}/game/${roomCode}`);
+      console.log('Game state response:', response.data);
       setGameData(response.data);
     } catch (err) {
       console.error('Error fetching game state:', err);
+      if (err.response?.status === 404) {
+        setError('Spiel nicht gefunden');
+      }
     }
   };
 
