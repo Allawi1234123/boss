@@ -736,8 +736,9 @@ const PlayerView = ({ roomCode, playerId, playerName, gameData, onReset }) => {
 
 // Component: Round Display
 const RoundDisplay = ({ round, gameData, isGamemaster, playerId }) => {
-  const allGuessesIn = Object.keys(round.guesses).length >= 
-    gameData.players.filter(p => p.id !== round.hint_giver_id).length;
+  const hasGuess = round.guess !== null && round.guess !== undefined;
+  const guesserPlayer = gameData.players.find(p => p.id === round.guesser_id);
+  const hintGiverPlayer = gameData.players.find(p => p.id === round.hint_giver_id);
 
   return (
     <div className="bg-white/10 backdrop-blur-md rounded-3xl p-6 border border-white/20">
@@ -745,6 +746,18 @@ const RoundDisplay = ({ round, gameData, isGamemaster, playerId }) => {
         🎯 Runde {round.round_number} 
         {round.status === 'completed' ? ' - Abgeschlossen' : ''}
       </h2>
+
+      {/* Player Roles */}
+      <div className="grid md:grid-cols-2 gap-3 mb-4">
+        <div className="bg-yellow-500/20 rounded-xl p-3 border border-yellow-500/30">
+          <p className="text-yellow-200 text-sm font-semibold">💡 Hinweisgeber</p>
+          <p className="text-white font-bold">{hintGiverPlayer?.name}</p>
+        </div>
+        <div className="bg-blue-500/20 rounded-xl p-3 border border-blue-500/30">
+          <p className="text-blue-200 text-sm font-semibold">🎯 Rater</p>
+          <p className="text-white font-bold">{guesserPlayer?.name}</p>
+        </div>
+      </div>
 
       {/* Scale Display */}
       <div className="bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl p-4 mb-4 border border-blue-500/30">
@@ -774,50 +787,52 @@ const RoundDisplay = ({ round, gameData, isGamemaster, playerId }) => {
                   className="absolute top-0 w-1 h-full bg-red-500 rounded transform -translate-x-0.5"
                   style={{ left: `${round.target_position}%` }}
                 />
+                {/* Show guess position if available */}
+                {hasGuess && (
+                  <div 
+                    className="absolute top-0 w-1 h-full bg-blue-500 rounded transform -translate-x-0.5"
+                    style={{ left: `${round.guess}%` }}
+                  />
+                )}
               </div>
-              <p className="text-center mt-1 text-sm">
-                🎯 Zielposition: <span className="font-mono font-bold">{round.target_position}</span>
-              </p>
+              <div className="flex justify-between items-center mt-1 text-sm">
+                <span>🎯 Ziel: <span className="font-mono font-bold">{round.target_position}</span></span>
+                {hasGuess && (
+                  <span>🎲 Schätzung: <span className="font-mono font-bold">{round.guess}</span></span>
+                )}
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Guesses */}
-      {Object.keys(round.guesses).length > 0 && (
+      {/* Guess Results */}
+      {hasGuess && (
         <div className="space-y-2">
-          <h3 className="text-white font-semibold">📊 Schätzungen:</h3>
-          {Object.entries(round.guesses).map(([playerIdKey, guess]) => {
-            const player = gameData.players.find(p => p.id === playerIdKey);
-            const score = round.scores[playerIdKey] || 0;
-            const distance = Math.abs(guess - round.target_position);
-            
-            return (
-              <div key={playerIdKey} className="bg-white/10 rounded-xl p-3 flex justify-between items-center">
-                <span className="text-white">
-                  {player?.name} schätzt <span className="font-mono font-bold">{guess}</span>
+          <h3 className="text-white font-semibold">📊 Ergebnis:</h3>
+          <div className="bg-white/10 rounded-xl p-3 flex justify-between items-center">
+            <span className="text-white">
+              {guesserPlayer?.name} schätzte <span className="font-mono font-bold">{round.guess}</span>
+            </span>
+            <div className="flex items-center space-x-3">
+              {(isGamemaster || round.status === 'completed') && (
+                <span className="text-white/70 text-sm">
+                  Distanz: {Math.abs(round.guess - round.target_position)}
                 </span>
-                <div className="flex items-center space-x-3">
-                  {(isGamemaster || round.status === 'completed') && (
-                    <span className="text-white/70 text-sm">
-                      Distanz: {distance}
-                    </span>
-                  )}
-                  <span className="bg-white/20 px-2 py-1 rounded-lg text-white font-bold">
-                    {score} Punkte
-                  </span>
-                </div>
-              </div>
-            );
-          })}
+              )}
+              <span className="bg-white/20 px-2 py-1 rounded-lg text-white font-bold">
+                {round.score || 0} Punkte
+              </span>
+            </div>
+          </div>
         </div>
       )}
 
       {/* Status */}
-      {round.status === 'waiting_for_guesses' && !allGuessesIn && (
+      {round.status === 'waiting_for_guess' && !hasGuess && (
         <div className="mt-4 p-3 bg-yellow-500/20 border border-yellow-500/30 rounded-xl">
           <p className="text-yellow-200 text-center">
-            ⏳ Warten auf weitere Schätzungen... ({Object.keys(round.guesses).length}/{gameData.players.filter(p => p.id !== round.hint_giver_id).length})
+            ⏳ {guesserPlayer?.name} überlegt sich die Antwort...
           </p>
         </div>
       )}
